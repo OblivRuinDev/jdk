@@ -49,6 +49,7 @@ import java.nio.channels.WritableByteChannel;
 import java.util.Objects;
 
 import jdk.internal.access.JavaIOFileDescriptorAccess;
+import jdk.internal.access.JavaNioAccess;
 import jdk.internal.access.SharedSecrets;
 import jdk.internal.event.FileForceEvent;
 import jdk.internal.foreign.MemorySessionImpl;
@@ -70,6 +71,8 @@ public class FileChannelImpl
     // Access to FileDescriptor internals
     private static final JavaIOFileDescriptorAccess fdAccess =
         SharedSecrets.getJavaIOFileDescriptorAccess();
+    private static final JavaNioAccess nioAccess =
+        SharedSecrets.getJavaNioAccess();
 
     // Used to make native read and write calls
     private static final FileDispatcher nd = new FileDispatcherImpl();
@@ -1423,16 +1426,16 @@ public class FileChannelImpl
             // a valid file descriptor is not required
             FileDescriptor dummy = new FileDescriptor();
             if ((!writable) || (prot == MAP_RO))
-                return Util.newMappedByteBufferR(0, 0, dummy, null, isSync);
+                return nioAccess.newMappedByteBufferR(0, 0, dummy, null, isSync);
             else
-                return Util.newMappedByteBuffer(0, 0, dummy, null, isSync);
+                return nioAccess.newMappedByteBuffer(0, 0, dummy, null, isSync);
         } else if ((!writable) || (prot == MAP_RO)) {
-            return Util.newMappedByteBufferR((int)unmapper.capacity(),
+            return nioAccess.newMappedByteBufferR((int)unmapper.capacity(),
                     unmapper.address(),
                     unmapper.fileDescriptor(),
                     unmapper, unmapper.isSync());
         } else {
-            return Util.newMappedByteBuffer((int)unmapper.capacity(),
+            return nioAccess.newMappedByteBuffer((int)unmapper.capacity(),
                     unmapper.address(),
                     unmapper.fileDescriptor(),
                     unmapper, unmapper.isSync());

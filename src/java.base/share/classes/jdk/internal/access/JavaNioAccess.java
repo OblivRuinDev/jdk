@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2007, 2024, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2007, 2026, Oracle and/or its affiliates. All rights reserved.
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
  * This code is free software; you can redistribute it and/or modify it
@@ -31,9 +31,11 @@ import jdk.internal.foreign.AbstractMemorySegmentImpl;
 import jdk.internal.foreign.MemorySessionImpl;
 import jdk.internal.misc.VM.BufferPool;
 
+import java.io.FileDescriptor;
 import java.lang.foreign.MemorySegment;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
+import java.nio.MappedByteBuffer;
 
 public interface JavaNioAccess {
 
@@ -60,6 +62,20 @@ public interface JavaNioAccess {
      * Used by {@code jdk.internal.foreignMemorySegmentImpl}.
      */
     ByteBuffer newMappedByteBuffer(UnmapperProxy unmapperProxy, long addr, int cap, Object obj, MemorySegment segment);
+
+    /**
+     * Constructs a mapped ByteBuffer referring to the block of memory starting
+     * at the given memory address and extending {@code cap} bytes.
+     * Used by {@code sun.nio.ch.FileChannelImpl}.
+     */
+    MappedByteBuffer newMappedByteBuffer(int cap, long addr, FileDescriptor fd, Runnable unmapper, boolean isSync);
+
+    /**
+     * Constructs a mapped ByteBuffer referring to the block of memory starting
+     * at the given memory address and extending {@code cap} bytes.
+     * Used by {@code sun.nio.ch.FileChannelImpl}.
+     */
+    MappedByteBuffer newMappedByteBufferR(int cap, long addr, FileDescriptor fd, Runnable unmapper, boolean isSync);
 
     /**
      * Constructs an heap ByteBuffer with given backing array, offset, capacity and segment.

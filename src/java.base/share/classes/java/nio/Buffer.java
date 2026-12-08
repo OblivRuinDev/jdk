@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2000, 2024, Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2000, 2026, Oracle and/or its affiliates. All rights reserved.
  * DO NOT ALTER OR REMOVE COPYRIGHT NOTICES OR THIS FILE HEADER.
  *
  * This code is free software; you can redistribute it and/or modify it
@@ -37,6 +37,7 @@ import jdk.internal.misc.VM.BufferPool;
 import jdk.internal.util.Preconditions;
 import jdk.internal.vm.annotation.ForceInline;
 
+import java.io.FileDescriptor;
 import java.lang.foreign.MemorySegment;
 import java.lang.ref.Reference;
 import java.util.List;
@@ -840,6 +841,16 @@ public abstract sealed class Buffer
                     return unmapperProxy == null
                             ? new DirectByteBuffer(address, cap, obj, segment)
                             : new DirectByteBuffer(address, cap, obj, unmapperProxy.fileDescriptor(), unmapperProxy.isSync(), segment);
+                }
+
+                @Override
+                public MappedByteBuffer newMappedByteBuffer(int cap, long addr, FileDescriptor fd, Runnable unmapper, boolean isSync) {
+                    return new DirectByteBuffer(cap, addr, fd, unmapper, isSync, null);
+                }
+
+                @Override
+                public MappedByteBuffer newMappedByteBufferR(int cap, long addr, FileDescriptor fd, Runnable unmapper, boolean isSync) {
+                    return new DirectByteBufferR(cap, addr, fd, unmapper, isSync, null);
                 }
 
                 @Override

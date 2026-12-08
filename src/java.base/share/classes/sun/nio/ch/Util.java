@@ -25,13 +25,8 @@
 
 package sun.nio.ch;
 
-import java.io.FileDescriptor;
 import java.io.IOException;
-import java.lang.foreign.MemorySegment;
-import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
 import java.nio.ByteBuffer;
-import java.nio.MappedByteBuffer;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Set;
@@ -440,94 +435,6 @@ public class Util {
         if (pageSize == -1)
             pageSize = unsafe().pageSize();
         return pageSize;
-    }
-
-    private static volatile Constructor<?> directByteBufferConstructor;
-
-    private static void initDBBConstructor() {
-        try {
-            Class<?> cl = Class.forName("java.nio.DirectByteBuffer");
-            Constructor<?> ctor = cl.getDeclaredConstructor(
-                new Class<?>[] { int.class,
-                                 long.class,
-                                 FileDescriptor.class,
-                                 Runnable.class,
-                                 boolean.class, MemorySegment.class });
-            ctor.setAccessible(true);
-            directByteBufferConstructor = ctor;
-        } catch (ClassNotFoundException   |
-                 NoSuchMethodException    |
-                 IllegalArgumentException |
-                 ClassCastException x) {
-            throw new InternalError(x);
-        }
-    }
-
-    static MappedByteBuffer newMappedByteBuffer(int size, long addr,
-                                                FileDescriptor fd,
-                                                Runnable unmapper,
-                                                boolean isSync)
-    {
-        MappedByteBuffer dbb;
-        if (directByteBufferConstructor == null)
-            initDBBConstructor();
-        try {
-            dbb = (MappedByteBuffer)directByteBufferConstructor.newInstance(
-              new Object[] { size,
-                             addr,
-                             fd,
-                             unmapper,
-                             isSync, null});
-        } catch (InstantiationException |
-                 IllegalAccessException |
-                 InvocationTargetException e) {
-            throw new InternalError(e);
-        }
-        return dbb;
-    }
-
-    private static volatile Constructor<?> directByteBufferRConstructor;
-
-    private static void initDBBRConstructor() {
-        try {
-            Class<?> cl = Class.forName("java.nio.DirectByteBufferR");
-            Constructor<?> ctor = cl.getDeclaredConstructor(
-                new Class<?>[] { int.class,
-                                 long.class,
-                                 FileDescriptor.class,
-                                 Runnable.class,
-                                 boolean.class, MemorySegment.class });
-            ctor.setAccessible(true);
-            directByteBufferRConstructor = ctor;
-        } catch (ClassNotFoundException |
-                 NoSuchMethodException |
-                 IllegalArgumentException |
-                 ClassCastException x) {
-            throw new InternalError(x);
-        }
-    }
-
-    static MappedByteBuffer newMappedByteBufferR(int size, long addr,
-                                                 FileDescriptor fd,
-                                                 Runnable unmapper,
-                                                 boolean isSync)
-    {
-        MappedByteBuffer dbb;
-        if (directByteBufferRConstructor == null)
-            initDBBRConstructor();
-        try {
-            dbb = (MappedByteBuffer)directByteBufferRConstructor.newInstance(
-              new Object[] { size,
-                             addr,
-                             fd,
-                             unmapper,
-                             isSync, null});
-        } catch (InstantiationException |
-                 IllegalAccessException |
-                 InvocationTargetException e) {
-            throw new InternalError(e);
-        }
-        return dbb;
     }
 
     static void checkBufferPositionAligned(ByteBuffer bb, int pos, int alignment)
